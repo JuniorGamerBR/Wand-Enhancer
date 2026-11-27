@@ -31,8 +31,15 @@ jobs:
       - name: Build unsigned executable
         shell: pwsh
         run: |
-          # Remove o teste quebrado de documentacao antes de rodar o build
+          # Remove o teste quebrado de documentacao
           Remove-Item -Path "web-panel/scripts/docs-refs.test.ts" -Force -ErrorAction SilentlyContinue
+
+          # Remove os 3 arquivos fantasmas que foram apagados do codigo mas esquecidos no .csproj
+          $csproj = Get-Content WandEnhancer/WandEnhancer.csproj -Raw
+          $csproj = $csproj -replace '<Compile Include="Core\\EnhancerConfig\.cs" />', ''
+          $csproj = $csproj -replace '<Compile Include="Core\\Patching\\Shared\\ElectronFuseWire\.cs" />', ''
+          $csproj = $csproj -replace '<Compile Include="Core\\Patching\\Shared\\DiskFusePatch\.cs" />', ''
+          Set-Content WandEnhancer/WandEnhancer.csproj $csproj
 
           ./build.ps1 -Configuration Release
 
